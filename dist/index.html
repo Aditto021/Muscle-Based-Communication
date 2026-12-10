@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfafc">
+  <meta name="description" content="Meet EMG-Pro, the wearable at the heart of Muscle Based Communication. Explore the sensor, its charger, and how a muscle movement can become a communication input.">
+  <title>EMG-Pro | Muscle Based Communication</title>
+  <link rel="icon" href="./assets/pulse.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#top" aria-label="Muscle Based Communication home">
+        <img src="./assets/pulse.svg" alt="" width="40" height="40">
+        <span>Muscle Based<br>Communication</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#device">The charger</a>
+        <a href="#signal">How it works</a>
+        <a href="#suitability">Suitability</a>
+      </nav>
+      <a href="#launch" class="button button-small button-outline">Launch details</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse-dot"></span> Introducing EMG-Pro</p>
+          <h1 id="hero-title">Small move.<br><em>Real connection.</em></h1>
+          <p class="lead">A wearable that gives intentional muscle movement a role in communication.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#signal">Explore EMG-Pro</a>
+            <div class="price"><span>Price</span><strong>Coming soon</strong></div>
+          </div>
+        </div>
+
+        <div class="product-stage" aria-label="Interactive product view">
+          <div class="stage-light" aria-hidden="true"></div>
+          <div class="stage-grid" aria-hidden="true"></div>
+          <div class="orbit orbit-one" aria-hidden="true"></div>
+          <div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="orbit orbit-three" aria-hidden="true"></div>
+          <div class="stage-cross top-left" aria-hidden="true"></div>
+          <div class="stage-cross top-right" aria-hidden="true"></div>
+          <div class="stage-cross bottom-left" aria-hidden="true"></div>
+          <div class="stage-cross bottom-right" aria-hidden="true"></div>
+          <div class="stage-id"><span></span> <span id="view-name">EMG-PRO SENSOR</span></div>
+          <div id="model-view" class="model-view" role="group" tabindex="0" aria-label="Product view. Use the left and right arrow keys to rotate the 3D model." aria-describedby="model-instruction">
+            <img class="stage-fallback" id="stage-image" src="./assets/emg-pro.webp" alt="Teal EMG-Pro sensor with blue status light" width="684" height="402" fetchpriority="high">
+          </div>
+          <div class="stage-controls">
+            <div class="view-select" role="group" aria-label="Choose hardware to view">
+              <button type="button" data-model="sensor" aria-pressed="true">Sensor</button>
+              <button type="button" data-model="charger" aria-pressed="false">Charger</button>
+            </div>
+            <span class="stage-hint" id="model-instruction" hidden><span aria-hidden="true">⟳</span> Drag to rotate</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="device" class="section hardware" aria-labelledby="hardware-title">
+      <div class="shell charger-grid">
+        <div class="product-stage charger-stage" aria-label="Interactive charging cradle view">
+          <div class="stage-light" aria-hidden="true"></div>
+          <div class="stage-grid" aria-hidden="true"></div>
+          <div class="orbit orbit-one" aria-hidden="true"></div>
+          <div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="stage-cross top-left" aria-hidden="true"></div>
+          <div class="stage-cross bottom-right" aria-hidden="true"></div>
+          <div class="model-view" id="charger-view" role="group" aria-label="Charging cradle view" aria-describedby="charger-instruction">
+            <img class="stage-fallback" src="./assets/charging-cradle.webp" alt="Teal charging cradle with three contacts and two silver disks" width="760" height="602" loading="lazy">
+            <img class="dock-fallback" src="./assets/emg-pro.webp" alt="" width="684" height="402" loading="lazy">
+          </div>
+          <div class="stage-controls"><span class="stage-hint" id="charger-instruction" hidden><span aria-hidden="true">⟳</span> Drag to rotate</span></div>
+        </div>
+        <div class="charger-copy">
+          <p class="eyebrow">The charging cradle</p>
+          <h2 id="hardware-title">Back in<br>its cradle.</h2>
+          <p class="section-text">The magnetic cradle guides EMG-Pro into place over three charging contacts.</p>
+          <div class="dock-controls">
+            <button type="button" class="button button-primary" id="dock-toggle" aria-controls="charger-view">Dock the sensor</button>
+            <span class="dock-status" id="dock-status" role="status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="signal" class="signal section" aria-labelledby="signal-title">
+      <div class="shell signal-grid">
+        <div>
+          <p class="eyebrow">How it works</p>
+          <h2 id="signal-title">From muscle<br>to message.</h2>
+          <p class="section-text">When a muscle contracts, it produces a small electrical signal. EMG-Pro is designed to pick up that activity so a deliberate contraction can be used to select a message.</p>
+          <ol class="signal-steps">
+            <li><span>01</span> Contract a muscle you can control.</li>
+            <li><span>02</span> The wearable picks up the signal.</li>
+            <li><span>03</span> Use that input to select a message.</li>
+          </ol>
+        </div>
+        <div class="signal-card" id="demo-card">
+          <div class="signal-top"><span>Signal demo</span><span class="simulated">Simulated</span></div>
+          <div class="scope" aria-hidden="true"><canvas id="waveform"></canvas></div>
+          <p class="demo-output" id="demo-output" aria-live="polite">Waiting for a simulated contraction</p>
+          <button type="button" class="button button-primary" id="simulate">Simulate a contraction</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="suitability" class="section suitability" aria-labelledby="suitability-title">
+      <div class="shell suitability-grid">
+        <div>
+          <p class="eyebrow">Before you order</p>
+          <h2 id="suitability-title">Could EMG-Pro<br>work for you?</h2>
+          <p class="section-text">Using EMG-Pro requires an intentional, repeatable muscle contraction at the sensor placement site. Suitability depends on the movement a person can control.</p>
+          <a class="button button-dark" href="#launch">Check suitability</a>
+        </div>
+        <div class="suitability-notes">
+          <div><span class="note-icon" aria-hidden="true">✓</span><div><h3>A voluntary contraction</h3><p>Someone who can reliably activate a muscle where the sensor is worn may be able to use EMG-Pro.</p></div></div>
+          <div><span class="note-icon" aria-hidden="true">−</span><div><h3>No voluntary muscle activation</h3><p>EMG-Pro is unsuitable if the person cannot intentionally contract a muscle at the placement site.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="launch" class="section launch" aria-labelledby="launch-title">
+      <div class="shell launch-grid">
+        <div>
+          <p class="eyebrow">Launch details</p>
+          <h2 id="launch-title">EMG-Pro</h2>
+          <p class="section-text">Muscle Based Communication wearable and charging cradle.</p>
+          <div class="launch-price"><span>Price</span><strong>Coming soon</strong></div>
+        </div>
+        <div class="launch-card">
+          <h3>Check suitability</h3>
+          <p>Can the intended user intentionally and repeatedly contract a muscle where the sensor would be worn?</p>
+          <div class="fit-options" role="group" aria-label="Suitability answer">
+            <button type="button" data-fit="yes" aria-pressed="false">Yes</button>
+            <button type="button" data-fit="unsure" aria-pressed="false">Unsure</button>
+            <button type="button" data-fit="no" aria-pressed="false">No</button>
+          </div>
+          <p id="fit-result" class="fit-result" aria-live="polite">Ordering opens when launch details are available.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <a class="brand" href="#top">
+        <img src="./assets/pulse.svg" alt="" width="40" height="40" loading="lazy">
+        <span>Muscle Based<br>Communication</span>
+      </a>
+      <a href="#top" class="back-top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+</body>
+</html>

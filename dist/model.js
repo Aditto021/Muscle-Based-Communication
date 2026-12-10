@@ -1,0 +1,285 @@
+import * as THREE from './assets/three.module.js';
+
+function roundedRect(width, height, radius, shape = new THREE.Shape()) {
+  const x = width / 2;
+  const y = height / 2;
+  shape.moveTo(-x + radius, -y);
+  shape.lineTo(x - radius, -y);
+  shape.quadraticCurveTo(x, -y, x, -y + radius);
+  shape.lineTo(x, y - radius);
+  shape.quadraticCurveTo(x, y, x - radius, y);
+  shape.lineTo(-x + radius, y);
+  shape.quadraticCurveTo(-x, y, -x, y - radius);
+  shape.lineTo(-x, -y + radius);
+  shape.quadraticCurveTo(-x, -y, -x + radius, -y);
+  return shape;
+}
+
+function extrude(shape, depth, bevel, material) {
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    curveSegments: 18,
+    bevelEnabled: bevel > 0,
+    bevelThickness: bevel * .83,
+    bevelSize: bevel,
+    bevelSegments: 6,
+  });
+  return new THREE.Mesh(geometry, material);
+}
+
+function shell(width, height, radius, depth, bevel, material, z) {
+  const mesh = extrude(roundedRect(width, height, radius), depth, bevel, material);
+  mesh.position.z = z;
+  return mesh;
+}
+
+function finish(color, roughness = .38, metalness = .16) {
+  return new THREE.MeshPhysicalMaterial({ color, roughness, metalness, clearcoat: .4, clearcoatRoughness: .32 });
+}
+
+function faceMarking() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 660;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.fillStyle = '#f0f5fb';
+  context.font = '700 107px sans-serif';
+  context.fillText('EMG-Pro', 290, 518);
+  context.beginPath();
+  context.arc(326, 320, 45, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = '#0b2430';
+  context.font = '700 63px sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText('4', 326, 326);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.87, 1.85), material);
+  mesh.position.z = .335;
+  return mesh;
+}
+
+function ledGlow() {
+  const source = document.createElement('canvas');
+  source.width = source.height = 128;
+  const context = source.getContext('2d');
+  const gradient = context.createRadialGradient(64, 64, 1, 64, 64, 60);
+  gradient.addColorStop(0, '#58b4ffbb');
+  gradient.addColorStop(.25, '#297aff85');
+  gradient.addColorStop(1, '#1355ff00');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(source);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(.77, .56), new THREE.MeshBasicMaterial({
+    map: texture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+  }));
+  glow.position.set(-.78, .022, .354);
+  return glow;
+}
+
+function makeSensor() {
+  const group = new THREE.Group();
+  const bottom = shell(2.92, 1.83, .34, .31, .115, finish('#102d38'), -.29);
+  const face = shell(2.89, 1.81, .34, .21, .12, finish('#164052', .31, .25), .021);
+  const tab = shell(.56, .73, .15, .075, .035, finish('#1692ab', .55, .05), -.25);
+  tab.position.x = 1.61;
+  const light = shell(.205, .049, .024, .008, .013, new THREE.MeshBasicMaterial({ color: '#9feaff', toneMapped: false }), .335);
+  light.position.set(-.78, .022, .335);
+  group.add(tab, bottom, face, light, ledGlow());
+  const marking = faceMarking();
+  if (marking) group.add(marking);
+  return group;
+}
+
+function disk(radius, depth, material, x, y, z) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, depth, 42), material);
+  mesh.rotation.x = Math.PI / 2;
+  mesh.position.set(x, y, z);
+  return mesh;
+}
+
+function makeCharger() {
+  const group = new THREE.Group();
+  const outline = roundedRect(3.0, 1.94, .36);
+  outline.holes.push(roundedRect(2.69, 1.63, .27, new THREE.Path()));
+  const rim = extrude(outline, .32, .062, finish('#226075', .32, .27));
+  rim.position.z = -.14;
+  const base = shell(3.08, 2.02, .38, .14, .067, finish('#133340', .42), -.32);
+  const bed = shell(2.73, 1.67, .29, .066, .024, finish('#1e4f63', .54), -.167);
+  group.add(base, bed, rim);
+  const recess = finish('#12394b', .61, .08);
+  const gold = finish('#f1bc59', .23, .58);
+  for (const x of [-.79, 0, .79]) {
+    group.add(disk(.159, .011, recess, x, 0, -.073));
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(.054, 24, 16), gold);
+    pin.scale.z = .62;
+    pin.position.set(x, 0, -.063);
+    group.add(pin);
+  }
+  const steel = finish('#d7e7ed', .2, .50);
+  group.add(disk(.189, .035, steel, -.18, .53, -.066), disk(.189, .035, steel, -.18, -.53, -.066));
+  return group;
+}
+
+function addLight(scene, color, intensity, x, y, z) {
+  const light = new THREE.DirectionalLight(color, intensity);
+  light.position.set(x, y, z);
+  scene.add(light);
+}
+
+export function createProductScene(host, motion) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-3, 3, 3, -3, .1, 30);
+  camera.position.z = 9;
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.25;
+  renderer.domElement.setAttribute('aria-hidden', 'true');
+  host.append(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight('#dadded', '#34304f', 2.05));
+  addLight(scene, '#ddedff', 3.0, -3, 5, 6);
+  addLight(scene, '#b499ff', 4.2, 2, -1.5, -2.5);
+  addLight(scene, '#71d6ef', 1.8, 4, 0, 3);
+  addLight(scene, '#eee0ff', 2.25, -5, 2, -2);
+
+  const sensor = makeSensor();
+  const charger = makeCharger();
+  const product = new THREE.Group();
+  product.add(sensor, charger);
+  scene.add(product);
+
+  let selected = 'sensor';
+  let angleX = -.19;
+  let angleY = -.42;
+  let angleZ = .39;
+  let drag = null;
+  let visible = true;
+  let interacted = false;
+  let started = performance.now();
+  let animationFrame = 0;
+  let dockProgress = 0;
+  let dockFrom = 0;
+  let dockTarget = 0;
+  let dockStarted = 0;
+
+  function render(time) {
+    animationFrame = 0;
+    const elapsed = (time - started) / 1000;
+    const animated = !motion.matches && !interacted;
+    const settle = animated ? Math.max(0, Math.min(1, (4.5 - elapsed) / 1.35)) : 0;
+    const bounds = host.getBoundingClientRect();
+    const progress = animated ? THREE.MathUtils.clamp((innerHeight * .50 - bounds.top - bounds.height * .50) / innerHeight, -.74, .74) : 0;
+    let moving = false;
+    if (selected === 'charger') {
+      const travel = motion.matches ? 1 : THREE.MathUtils.clamp((time - dockStarted) / 900, 0, 1);
+      const easing = travel * travel * (3 - 2 * travel);
+      dockProgress = THREE.MathUtils.lerp(dockFrom, dockTarget, easing);
+      moving = dockFrom !== dockTarget && travel < 1;
+      const offset = 1 - dockProgress;
+      sensor.visible = dockProgress > .035;
+      sensor.scale.setScalar(.83);
+      sensor.position.set(.5 * offset, 1.30 * offset, .31 + 1.18 * offset);
+      sensor.rotation.set(-.33 * offset, .34 * offset, -.24 * offset);
+    }
+    product.position.y = .09 + Math.sin(elapsed * 1.61) * .13 * settle;
+    product.rotation.set(
+      angleX + progress * .24 + Math.sin(elapsed * .91) * .11 * settle,
+      angleY + progress * .85 + Math.sin(elapsed * 1.22) * .24 * settle,
+      angleZ + progress * .19,
+    );
+    renderer.render(scene, camera);
+    if ((settle || moving) && visible && !document.hidden) animationFrame = requestAnimationFrame(render);
+  }
+
+  function schedule() {
+    if (!animationFrame && visible && !document.hidden) animationFrame = requestAnimationFrame(render);
+  }
+
+  function resize() {
+    const width = Math.max(1, host.clientWidth);
+    const height = Math.max(1, host.clientHeight);
+    const aspect = width / height;
+    const halfHeight = Math.max(2.16, 2.12 / aspect);
+    camera.left = -halfHeight * aspect;
+    camera.right = halfHeight * aspect;
+    camera.bottom = -halfHeight;
+    camera.top = halfHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    schedule();
+  }
+
+  function show(name) {
+    selected = name;
+    interacted = false;
+    sensor.visible = name === 'sensor';
+    sensor.scale.setScalar(1);
+    sensor.position.set(0, 0, 0);
+    sensor.rotation.set(0, 0, 0);
+    charger.visible = name === 'charger';
+    angleX = name === 'sensor' ? -.19 : .34;
+    angleY = name === 'sensor' ? -.42 : -.36;
+    angleZ = name === 'sensor' ? .39 : .21;
+    started = performance.now();
+    schedule();
+  }
+
+  function setDocked(engaged) {
+    dockFrom = dockProgress;
+    dockTarget = engaged ? 1 : 0;
+    dockStarted = performance.now();
+    schedule();
+  }
+
+  host.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0 || !host.classList.contains('is-live')) return;
+    interacted = true;
+    drag = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    host.setPointerCapture(event.pointerId);
+    host.classList.add('is-dragging');
+  });
+  host.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    angleY += (event.clientX - drag.x) * .0105;
+    angleX = THREE.MathUtils.clamp(angleX + (event.clientY - drag.y) * .009, -1.25, 1.25);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    schedule();
+  });
+  host.addEventListener('lostpointercapture', () => {
+    drag = null;
+    host.classList.remove('is-dragging');
+  });
+  host.addEventListener('keydown', (event) => {
+    if (event.key === 'Home') {
+      show(selected);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      interacted = true;
+      angleY += event.key === 'ArrowLeft' ? -.21 : .21;
+      schedule();
+    } else {
+      return;
+    }
+    event.preventDefault();
+  });
+
+  new ResizeObserver(resize).observe(host);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  }).observe(host);
+  motion.addEventListener('change', schedule);
+  window.addEventListener('scroll', schedule, { passive: true });
+  document.addEventListener('visibilitychange', schedule);
+  renderer.domElement.addEventListener('webglcontextrestored', schedule);
+  resize();
+  return { show, setDocked };
+}
