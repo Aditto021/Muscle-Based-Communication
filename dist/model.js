@@ -90,10 +90,11 @@ function makeSensor() {
   tab.position.x = 1.61;
   const light = shell(.205, .049, .024, .008, .013, new THREE.MeshBasicMaterial({ color: '#9feaff', toneMapped: false }), .335);
   light.position.set(-.78, .022, .335);
-  group.add(tab, bottom, face, light, ledGlow());
+  const glow = ledGlow();
+  group.add(tab, bottom, face, light, glow);
   const marking = faceMarking();
   if (marking) group.add(marking);
-  return group;
+  return { group, glow };
 }
 
 function disk(radius, depth, material, x, y, z) {
@@ -114,6 +115,8 @@ function makeCharger() {
   group.add(base, bed, rim);
   const recess = finish('#12394b', .61, .08);
   const gold = finish('#f1bc59', .23, .58);
+  gold.emissive.set('#fac05f');
+  gold.emissiveIntensity = 0;
   for (const x of [-.79, 0, .79]) {
     group.add(disk(.159, .011, recess, x, 0, -.073));
     const pin = new THREE.Mesh(new THREE.SphereGeometry(.054, 24, 16), gold);
@@ -122,14 +125,17 @@ function makeCharger() {
     group.add(pin);
   }
   const steel = finish('#d7e7ed', .2, .50);
+  steel.emissive.set('#6acfff');
+  steel.emissiveIntensity = 0;
   group.add(disk(.189, .035, steel, -.18, .53, -.066), disk(.189, .035, steel, -.18, -.53, -.066));
-  return group;
+  return { group, contacts: gold, magnets: steel };
 }
 
 function addLight(scene, color, intensity, x, y, z) {
   const light = new THREE.DirectionalLight(color, intensity);
   light.position.set(x, y, z);
   scene.add(light);
+  return light;
 }
 
 export function createProductScene(host, motion) {
@@ -145,13 +151,13 @@ export function createProductScene(host, motion) {
   host.append(renderer.domElement);
 
   scene.add(new THREE.HemisphereLight('#dadded', '#34304f', 2.05));
-  addLight(scene, '#ddedff', 3.0, -3, 5, 6);
+  const keyLight = addLight(scene, '#ddedff', 3.0, -3, 5, 6);
   addLight(scene, '#b499ff', 4.2, 2, -1.5, -2.5);
   addLight(scene, '#71d6ef', 1.8, 4, 0, 3);
   addLight(scene, '#eee0ff', 2.25, -5, 2, -2);
 
-  const sensor = makeSensor();
-  const charger = makeCharger();
+  const { group: sensor, glow } = makeSensor();
+  const { group: charger, contacts, magnets } = makeCharger();
   const product = new THREE.Group();
   product.add(sensor, charger);
   scene.add(product);
@@ -169,34 +175,51 @@ export function createProductScene(host, motion) {
   let dockFrom = 0;
   let dockTarget = 0;
   let dockStarted = 0;
+  let dockDuration = 0;
 
   function render(time) {
     animationFrame = 0;
     const elapsed = (time - started) / 1000;
     const animated = !motion.matches && !interacted;
     const settle = animated ? Math.max(0, Math.min(1, (4.5 - elapsed) / 1.35)) : 0;
+    const intro = animated && selected === 'sensor' ? Math.max(0, 1 - elapsed / 1.8) ** 2 : 0;
+    keyLight.position.x = -3 - 4.4 * intro;
     const bounds = host.getBoundingClientRect();
     const progress = animated ? THREE.MathUtils.clamp((innerHeight * .50 - bounds.top - bounds.height * .50) / innerHeight, -.74, .74) : 0;
-    let moving = false;
+    let chargingAnimation = false;
     if (selected === 'charger') {
-      const travel = motion.matches ? 1 : THREE.MathUtils.clamp((time - dockStarted) / 900, 0, 1);
-      const easing = travel * travel * (3 - 2 * travel);
+      const travel = motion.matches || !dockDuration ? 1 : THREE.MathUtils.clamp((time - dockStarted) / dockDuration, 0, 1);
+      const alignment = Math.min(travel / .76, 1);
+      const pull = Math.max((travel - .76) / .24, 0);
+      const easing = dockTarget
+        ? .64 * alignment * alignment * (3 - 2 * alignment) + .36 * (1 - (1 - pull) ** 3)
+        : 1 - (1 - travel) ** 2;
       dockProgress = THREE.MathUtils.lerp(dockFrom, dockTarget, easing);
-      moving = dockFrom !== dockTarget && travel < 1;
       const offset = 1 - dockProgress;
-      sensor.visible = dockProgress > .035;
+      const glintProgress = THREE.MathUtils.clamp((travel - .13) / .68, 0, 1);
+      const glint = dockTarget && !motion.matches ? Math.sin(glintProgress * Math.PI) ** 2 : 0;
+      magnets.emissiveIntensity = glint * .64;
+      contacts.emissiveIntensity = glint * .46;
+      sensor.visible = dockTarget === 1 || dockProgress > .035;
       sensor.scale.setScalar(.83);
-      sensor.position.set(.5 * offset, 1.30 * offset, .31 + 1.18 * offset);
+      sensor.position.set(.65 * offset, 1.22 * offset * offset, .31 + 1.23 * offset);
       sensor.rotation.set(-.33 * offset, .34 * offset, -.24 * offset);
+
+      const sinceDock = time - dockStarted - dockDuration;
+      const pulsing = !motion.matches && dockTarget === 1 && sinceDock >= 0 && sinceDock < 2400;
+      const pulse = pulsing ? Math.sin(Math.PI * (sinceDock % 800) / 800) ** 2 : 0;
+      glow.material.opacity = .8 + .2 * pulse;
+      glow.scale.setScalar(1 + .62 * pulse);
+      chargingAnimation = (dockFrom !== dockTarget && travel < 1) || pulsing;
     }
-    product.position.y = .09 + Math.sin(elapsed * 1.61) * .13 * settle;
+    product.position.y = .09 - .27 * intro + Math.sin(elapsed * 1.61) * .13 * settle;
     product.rotation.set(
-      angleX + progress * .24 + Math.sin(elapsed * .91) * .11 * settle,
-      angleY + progress * .85 + Math.sin(elapsed * 1.22) * .24 * settle,
-      angleZ + progress * .19,
+      angleX + progress * .24 + .19 * intro + Math.sin(elapsed * .91) * .11 * settle,
+      angleY + progress * .85 - .69 * intro + Math.sin(elapsed * 1.22) * .24 * settle,
+      angleZ + progress * .19 + .15 * intro,
     );
     renderer.render(scene, camera);
-    if ((settle || moving) && visible && !document.hidden) animationFrame = requestAnimationFrame(render);
+    if ((settle || chargingAnimation) && visible && !document.hidden) animationFrame = requestAnimationFrame(render);
   }
 
   function schedule() {
@@ -224,6 +247,8 @@ export function createProductScene(host, motion) {
     sensor.scale.setScalar(1);
     sensor.position.set(0, 0, 0);
     sensor.rotation.set(0, 0, 0);
+    glow.material.opacity = 1;
+    glow.scale.setScalar(1);
     charger.visible = name === 'charger';
     angleX = name === 'sensor' ? -.19 : .34;
     angleY = name === 'sensor' ? -.42 : -.36;
@@ -232,10 +257,11 @@ export function createProductScene(host, motion) {
     schedule();
   }
 
-  function setDocked(engaged) {
-    dockFrom = dockProgress;
+  function setDocked({ engaged, start, duration, restart }) {
+    dockFrom = restart ? 0 : dockProgress;
     dockTarget = engaged ? 1 : 0;
-    dockStarted = performance.now();
+    dockStarted = start;
+    dockDuration = duration;
     schedule();
   }
 

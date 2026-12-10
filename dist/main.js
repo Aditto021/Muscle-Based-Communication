@@ -50,19 +50,51 @@ async function loadModel(host, instruction, getSelection) {
 }
 
 const chargerView = document.querySelector('#charger-view');
+const chargingDemo = document.querySelector('#charging-demo');
 const chargerInstruction = document.querySelector('#charger-instruction');
 const dockToggle = document.querySelector('#dock-toggle');
+const dockReplay = document.querySelector('#dock-replay');
 const dockStatus = document.querySelector('#dock-status');
+const dockDuration = 1420;
+const undockDuration = 700;
+chargingDemo.style.setProperty('--dock-duration', `${dockDuration}ms`);
+chargingDemo.style.setProperty('--undock-duration', `${undockDuration}ms`);
 let cradleScene;
-let docked = false;
+let dockAction;
+let dockTimer;
 
-dockToggle.addEventListener('click', () => {
-  docked = !docked;
-  dockToggle.textContent = docked ? 'Undock the sensor' : 'Dock the sensor';
-  dockStatus.textContent = docked ? 'Showing the sensor docked.' : 'Showing the cradle open.';
-  chargerView.classList.toggle('is-docked', docked);
-  cradleScene?.setDocked(docked);
-});
+function playDocking(engaged, restart = false) {
+  clearTimeout(dockTimer);
+  const duration = motion.matches ? 0 : engaged ? dockDuration : undockDuration;
+  dockAction = { engaged, start: performance.now(), duration, restart };
+  chargingDemo.dataset.chargeState = engaged ? 'docking' : 'undocking';
+  dockToggle.textContent = engaged ? 'Undock the sensor' : 'Dock the sensor';
+  if (document.activeElement === dockReplay) dockToggle.focus();
+  dockReplay.hidden = true;
+  cradleScene?.setDocked(dockAction);
+
+  function finishDocking() {
+    chargingDemo.dataset.chargeState = engaged ? 'charging' : 'open';
+    dockStatus.textContent = engaged ? 'Sensor docked. Charging is shown in the demo.' : 'Sensor undocked.';
+    dockReplay.hidden = !engaged;
+  }
+
+  if (duration) {
+    dockStatus.textContent = engaged ? 'Aligning with the cradle…' : '';
+    dockTimer = setTimeout(finishDocking, duration);
+  } else {
+    finishDocking();
+  }
+}
+
+dockToggle.addEventListener('click', () => playDocking(!dockAction?.engaged));
+dockReplay.addEventListener('click', () => playDocking(true, true));
+
+new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  if (!dockAction && !motion.matches) playDocking(true);
+}, { threshold: .55 }).observe(chargerView);
 
 const webglProbe = document.createElement('canvas').getContext('webgl2');
 if (webglProbe) {
@@ -73,7 +105,7 @@ if (webglProbe) {
     observer.disconnect();
     loadModel(chargerView, chargerInstruction, () => 'charger').then((productScene) => {
       cradleScene = productScene;
-      if (docked) cradleScene?.setDocked(true);
+      if (dockAction) cradleScene?.setDocked(dockAction);
     });
   }, { threshold: .16 }).observe(chargerView);
 }

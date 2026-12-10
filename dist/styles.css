@@ -124,12 +124,40 @@ h2 { margin: 14px 0 20px; font-size: clamp(2.7rem, 5.7vw, 5.55rem); letter-spaci
 .charger-stage .stage-light { background: radial-gradient(ellipse at 50% 45%, #98bfdc9e 0%, #b5cce55b 34%, transparent 73%); }
 .charger-stage .orbit { border-color: #547da450; }
 .charger-stage .stage-fallback { width: min(71%, 440px); }
-.charger-stage .stage-controls { justify-content: flex-end; }
-.dock-fallback { position: absolute; width: min(53%, 380px); height: auto; opacity: 0; pointer-events: none; filter: drop-shadow(0 8px 10px #123b5b6e); transform: translate(8%, -54%) rotate(-28deg); transition: transform 720ms cubic-bezier(.38,.07,.18,1.14), opacity 230ms; }
-.model-view.is-docked .dock-fallback { transform: translate(-1%, 1%) rotate(-16deg); opacity: 1; }
+.charger-stage .stage-hint { margin-inline-start: auto; }
+.dock-fallback { position: absolute; width: min(53%, 380px); height: auto; opacity: 0; pointer-events: none; filter: drop-shadow(0 8px 10px #123b5b6e); transform: translate(8%, -57%) rotate(-28deg); }
+[data-charge-state='docking'] .dock-fallback { animation: dock-cutout var(--dock-duration) both; }
+[data-charge-state='charging'] .dock-fallback { transform: translate(-1%, 1%) rotate(-16deg); opacity: 1; }
+[data-charge-state='undocking'] .dock-fallback { animation: undock-cutout var(--undock-duration) ease-out both; }
 .model-view.is-live .dock-fallback { visibility: hidden; }
+.charging-indicator { display: flex; align-items: center; gap: 10px; visibility: hidden; color: #315374; font-size: .81rem; font-weight: 650; }
+[data-charge-state='charging'] .charging-indicator { visibility: visible; }
+.charge-meter { position: relative; display: inline-flex; align-items: center; width: 23px; height: 13px; padding: 2px; border: 1px solid #3b719a; border-radius: 3px; }
+.charge-meter::before { content: ''; width: 100%; height: 100%; border-radius: 1px; background: #2a84b9; transform-origin: left; }
+.charge-meter::after { position: absolute; content: ''; right: -4px; width: 2px; height: 5px; border-radius: 0 1px 1px 0; background: #3b719a; }
+[data-charge-state='charging'] .charge-meter::before { animation: charge-meter 800ms ease-out 3; }
+.charge-ripple { position: absolute; inset: 24% 17% 26%; pointer-events: none; transform: rotate(-16deg); }
+.charge-ripple::before, .charge-ripple::after { position: absolute; content: ''; inset: 0; border: 1px solid #468dbe; border-radius: 50%; opacity: 0; box-shadow: 0 0 20px #4b9fd273; }
+[data-charge-state='charging'] .charge-ripple::before { animation: charge-ripple 980ms ease-out; }
+[data-charge-state='charging'] .charge-ripple::after { animation: charge-ripple 980ms 210ms ease-out; }
+@keyframes dock-cutout {
+  from { opacity: 0; transform: translate(8%, -57%) rotate(-28deg); }
+  14% { opacity: 1; }
+  76% { opacity: 1; transform: translate(1%, -15%) rotate(-17deg); animation-timing-function: cubic-bezier(.15,.85,.30,1); }
+  to { opacity: 1; transform: translate(-1%, 1%) rotate(-16deg); }
+}
+@keyframes undock-cutout {
+  from { opacity: 1; transform: translate(-1%, 1%) rotate(-16deg); }
+  45% { opacity: 1; }
+  to { opacity: 0; transform: translate(8%, -57%) rotate(-28deg); }
+}
+@keyframes charge-meter { from { transform: scaleX(.24); } }
+@keyframes charge-ripple {
+  from { opacity: .8; transform: scale(.78); }
+  to { opacity: 0; transform: scale(1.5); }
+}
 .dock-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
-.dock-status { color: var(--muted); font-size: .875rem; }
+.dock-status { min-height: 1.6em; margin-top: 8px; color: var(--muted); font-size: .875rem; }
 h3 { font-weight: 650; letter-spacing: -.033em; font-size: 1.45rem; line-height: 1.16; }
 .suitability-notes p, .launch-card p { margin-top: 8px; color: var(--muted); }
 

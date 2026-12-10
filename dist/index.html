@@ -68,27 +68,32 @@
 
     <section id="device" class="section hardware" aria-labelledby="hardware-title">
       <div class="shell charger-grid">
-        <div class="product-stage charger-stage" aria-label="Interactive charging cradle view">
+        <div class="product-stage charger-stage" id="charging-demo" aria-label="Interactive charging cradle view">
           <div class="stage-light" aria-hidden="true"></div>
           <div class="stage-grid" aria-hidden="true"></div>
           <div class="orbit orbit-one" aria-hidden="true"></div>
           <div class="orbit orbit-two" aria-hidden="true"></div>
           <div class="stage-cross top-left" aria-hidden="true"></div>
           <div class="stage-cross bottom-right" aria-hidden="true"></div>
+          <div class="charge-ripple" aria-hidden="true"></div>
           <div class="model-view" id="charger-view" role="group" aria-label="Charging cradle view" aria-describedby="charger-instruction">
             <img class="stage-fallback" src="./assets/charging-cradle.webp" alt="Teal charging cradle with three contacts and two silver disks" width="760" height="602" loading="lazy">
             <img class="dock-fallback" src="./assets/emg-pro.webp" alt="" width="684" height="402" loading="lazy">
           </div>
-          <div class="stage-controls"><span class="stage-hint" id="charger-instruction" hidden><span aria-hidden="true">⟳</span> Drag to rotate</span></div>
+          <div class="stage-controls">
+            <span class="charging-indicator" aria-hidden="true"><span class="charge-meter"></span> Charging demo</span>
+            <span class="stage-hint" id="charger-instruction" hidden><span aria-hidden="true">⟳</span> Drag to rotate</span>
+          </div>
         </div>
         <div class="charger-copy">
           <p class="eyebrow">The charging cradle</p>
           <h2 id="hardware-title">Back in<br>its cradle.</h2>
-          <p class="section-text">The magnetic cradle guides EMG-Pro into place over three charging contacts.</p>
+          <p class="section-text">Watch the magnets pull EMG-Pro into place over the cradle’s three charging contacts.</p>
           <div class="dock-controls">
             <button type="button" class="button button-primary" id="dock-toggle" aria-controls="charger-view">Dock the sensor</button>
-            <span class="dock-status" id="dock-status" role="status"></span>
+            <button type="button" class="button button-outline" id="dock-replay" aria-controls="charger-view" hidden>Replay animation</button>
           </div>
+          <p class="dock-status" id="dock-status" role="status"></p>
         </div>
       </div>
     </section>
