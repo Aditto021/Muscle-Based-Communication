@@ -176,9 +176,9 @@ simulate.addEventListener('click', () => {
 });
 
 const suitability = {
-  yes: 'A repeatable contraction meets the basic movement requirement. Pricing and ordering details are coming soon.',
-  unsure: 'Check whether the user can repeat a voluntary contraction at the intended wear site before ordering.',
-  no: 'EMG-Pro requires a voluntary contraction at the sensor site. It would be unsuitable without one.',
+  yes: 'That meets the basic movement requirement. Check this page for pricing and ordering details when they are announced.',
+  unsure: 'A speech-language therapist or rehabilitation clinician can help you assess which movement and sensor placement may be suitable before ordering.',
+  no: 'EMG-Pro is unsuitable without a repeatable voluntary contraction at the wear site. A speech-language therapist can help you explore other ways to communicate.',
 };
 
 const fitButtons = [...document.querySelectorAll('[data-fit]')];

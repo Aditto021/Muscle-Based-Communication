@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfafc">
-  <meta name="description" content="Meet EMG-Pro, the wearable at the heart of Muscle Based Communication. Explore the sensor, its charger, and how a muscle movement can become a communication input.">
+  <meta name="description" content="Meet EMG-Pro, a wearable designed to turn an intentional muscle contraction into a communication input. See who it may suit and check the movement needed before ordering.">
   <title>EMG-Pro | Muscle Based Communication</title>
   <link rel="icon" href="./assets/pulse.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,7 +22,7 @@
       <nav aria-label="Main navigation">
         <a href="#device">The charger</a>
         <a href="#signal">How it works</a>
-        <a href="#suitability">Suitability</a>
+        <a href="#suitability">Who it’s for</a>
       </nav>
       <a href="#launch" class="button button-small button-outline">Launch details</a>
     </div>
@@ -34,7 +34,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span class="pulse-dot"></span> Introducing EMG-Pro</p>
           <h1 id="hero-title">Small move.<br><em>Real connection.</em></h1>
-          <p class="lead">A wearable that gives intentional muscle movement a role in communication.</p>
+          <p class="lead">When speech is difficult, EMG-Pro is designed to help you select a message with a muscle movement you control.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#signal">Explore EMG-Pro</a>
             <div class="price"><span>Price</span><strong>Coming soon</strong></div>
@@ -120,16 +120,34 @@
     </section>
 
     <section id="suitability" class="section suitability" aria-labelledby="suitability-title">
-      <div class="shell suitability-grid">
-        <div>
-          <p class="eyebrow">Before you order</p>
-          <h2 id="suitability-title">Could EMG-Pro<br>work for you?</h2>
-          <p class="section-text">Using EMG-Pro requires an intentional, repeatable muscle contraction at the sensor placement site. Suitability depends on the movement a person can control.</p>
-          <a class="button button-dark" href="#launch">Check suitability</a>
+      <div class="shell">
+        <div class="suitability-grid">
+          <div>
+            <p class="eyebrow">Who it’s for</p>
+            <h2 id="suitability-title">Another way<br>to communicate.</h2>
+            <p class="section-text">EMG-Pro may be an option when speech is difficult and the user can deliberately repeat a muscle contraction where the sensor would be worn.</p>
+            <ul class="audience-list">
+              <li>
+                <h3>People living with paralysis</h3>
+                <p>Someone with partial paralysis may be able to use EMG-Pro if they can reliably activate a muscle at the intended sensor site.</p>
+              </li>
+              <li>
+                <h3>People with neurological conditions</h3>
+                <p>People who have difficulty speaking after a stroke or because of another neurological condition may want to explore muscle-based communication.</p>
+              </li>
+            </ul>
+          </div>
+          <figure class="wear-photo">
+            <img src="./assets/emg-pro-worn.webp" alt="The teal EMG-Pro sensor worn on a forearm, with its blue indicator lit" width="455" height="607" loading="lazy">
+            <figcaption>EMG-Pro worn on the forearm</figcaption>
+          </figure>
         </div>
-        <div class="suitability-notes">
-          <div><span class="note-icon" aria-hidden="true">✓</span><div><h3>A voluntary contraction</h3><p>Someone who can reliably activate a muscle where the sensor is worn may be able to use EMG-Pro.</p></div></div>
-          <div><span class="note-icon" aria-hidden="true">−</span><div><h3>No voluntary muscle activation</h3><p>EMG-Pro is unsuitable if the person cannot intentionally contract a muscle at the placement site.</p></div></div>
+        <div class="fit-callout">
+          <div>
+            <h3>Check for a movement the user can repeat</h3>
+            <p>EMG-Pro is unsuitable when the user cannot voluntarily activate a muscle where the sensor would be worn.</p>
+          </div>
+          <a class="button button-dark" href="#fit-check">Check suitability</a>
         </div>
       </div>
     </section>
@@ -139,18 +157,20 @@
         <div>
           <p class="eyebrow">Launch details</p>
           <h2 id="launch-title">EMG-Pro</h2>
-          <p class="section-text">Muscle Based Communication wearable and charging cradle.</p>
+          <p class="section-text">The Muscle Based Communication wearable and its magnetic charging cradle.</p>
           <div class="launch-price"><span>Price</span><strong>Coming soon</strong></div>
+          <p class="launch-availability">Ordering opens after pricing is announced.</p>
         </div>
-        <div class="launch-card">
-          <h3>Check suitability</h3>
-          <p>Can the intended user intentionally and repeatedly contract a muscle where the sensor would be worn?</p>
-          <div class="fit-options" role="group" aria-label="Suitability answer">
+        <div class="launch-card" id="fit-check" tabindex="-1">
+          <h3>Check before ordering</h3>
+          <p id="fit-question">Can you or the person you support tighten the same muscle on purpose more than once where the sensor would be worn?</p>
+          <div class="fit-options" role="group" aria-labelledby="fit-question">
             <button type="button" data-fit="yes" aria-pressed="false">Yes</button>
             <button type="button" data-fit="unsure" aria-pressed="false">Unsure</button>
             <button type="button" data-fit="no" aria-pressed="false">No</button>
           </div>
-          <p id="fit-result" class="fit-result" aria-live="polite">Ordering opens when launch details are available.</p>
+          <p id="fit-result" class="fit-result" aria-live="polite">This check covers the movement EMG-Pro needs.</p>
+          <p class="fit-guidance"><a href="https://www.asha.org/practice-portal/professional-issues/augmentative-and-alternative-communication/">Explore communication access guidance from ASHA</a></p>
         </div>
       </div>
     </section>
