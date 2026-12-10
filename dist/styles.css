@@ -47,18 +47,29 @@ h1, h2, h3 { font-family: var(--display); line-height: 1; }
 .brand { display: inline-flex; align-items: center; gap: 12px; font: 700 0.98rem/1.13 var(--display); letter-spacing: -.025em; }
 .brand img { flex: none; }
 nav { display: flex; align-items: center; gap: clamp(22px, 3vw, 44px); color: var(--muted); font-size: .9rem; }
-nav a, .back-top { transition: color 180ms; }
+nav a, .back-top { transition: color 240ms ease-out; }
 nav a:hover, .back-top:hover { color: var(--ink); }
-.button { min-height: 49px; padding: 11px 22px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 8px; font-size: .89rem; font-weight: 650; text-align: center; transition: background 180ms, border-color 180ms, color 180ms, transform 180ms; }
-.button:hover { transform: translateY(-2px); }
-.button:active { transform: translateY(0); }
+.button { min-height: 49px; padding: 11px 22px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 8px; font-size: .89rem; font-weight: 650; text-align: center; --control-lift: -2px; }
 .button-small { min-height: 40px; padding: 7px 17px; }
-.button-primary { color: #fff; background: #2a2041; }
-.button-primary:hover { background: #463369; }
-.button-outline { border-color: #bfb3cb; color: #322743; }
-.button-outline:hover { background: #ede5fa; border-color: #9d8cb0; }
-.button-dark { color: #fff; background: #2a2041; }
-.button-dark:hover { background: #463369; }
+.button-primary, .button-dark { color: #fff; background: #2a2041; --control-highlight: #463369; }
+.button-outline { border-color: #bfb3cb; color: #322743; --control-highlight: #ede5fa; --control-highlight-border: #9d8cb0; }
+
+:is(.button, .view-select button, .fit-options button) {
+  --control-ease: cubic-bezier(.22, 1, .36, 1);
+  position: relative;
+  transition: transform 300ms var(--control-ease), background-color 280ms var(--control-ease),
+    border-color 280ms var(--control-ease), color 240ms ease-out;
+}
+:is(.button, .view-select button, .fit-options button)::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px #a884e780, 0 0 16px #a884ec82, 0 6px 22px #784cbd48;
+  content: '';
+  pointer-events: none;
+  opacity: .19;
+  transition: opacity 340ms var(--control-ease);
+}
 
 .hero { overflow: clip; padding-top: clamp(38px, 4.8vw, 73px); padding-bottom: clamp(55px, 6vw, 98px); background: radial-gradient(ellipse at 78% 32%, #e6d9f7 0, #f4eef9 31%, #fbfafc 69%); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.14fr); align-items: center; gap: clamp(25px, 4.25vw, 68px); min-height: min(42vw, 640px); }
@@ -97,9 +108,8 @@ h1 em { color: #6142a5; font-style: normal; }
 .model-view:not(.is-live) canvas { visibility: hidden; }
 .stage-controls { position: absolute; z-index: 2; inset: auto 27px 24px; display: flex; align-items: center; justify-content: space-between; gap: 11px; }
 .view-select { display: flex; gap: 3px; padding: 4px; border: 1px solid #b8a6cf; border-radius: 8px; background: #ffffffae; backdrop-filter: blur(13px); }
-.view-select button, .fit-options button { min-height: 36px; padding: 5px 12px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #40344e; font-size: .865rem; font-weight: 600; transition: background 180ms, color 180ms, border-color 180ms; }
-.view-select button:hover, .fit-options button:hover { background: #eee4fb; }
-.view-select button[aria-pressed='true'], .fit-options button[aria-pressed='true'] { color: #fff; background: #382654; }
+.view-select button, .fit-options button { min-height: 36px; padding: 5px 12px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #40344e; font-size: .865rem; font-weight: 600; --control-highlight: #eee4fb; }
+.view-select button[aria-pressed='true'], .fit-options button[aria-pressed='true'] { color: #fff; background: #382654; --control-highlight: #513875; }
 .stage-hint { font-size: .78rem; color: #58466d; white-space: nowrap; }
 .stage-hint span { padding-right: 4px; font-size: 1rem; }
 @keyframes hover { 50% { transform: translateY(-15px) rotate(-13deg); } }
@@ -175,7 +185,7 @@ h3 { font-weight: 650; letter-spacing: -.033em; font-size: 1.45rem; line-height:
 .launch-price strong { font-size: 1.65rem; }
 .launch-card { padding: clamp(20px, 3vw, 34px); border: 1px solid #d8cce3; border-radius: 15px; background: #fff; }
 .fit-options { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 19px; }
-.fit-options button { padding: 7px 16px; min-width: 68px; border-color: #bfafcb; }
+.fit-options button { padding: 7px 16px; min-width: 68px; border-color: #bfafcb; --control-highlight-border: #a185c4; }
 .launch-card .fit-result { margin-top: 19px; min-height: 52px; padding: 12px 14px; border-inline-start: 2px solid #805cbf; background: #f2eafa; color: #45335c; }
 .launch-card .fit-result[data-fit='no'] { border-color: #b44d56; }
 footer { border-top: 1px solid var(--line); }
@@ -220,6 +230,24 @@ footer { border-top: 1px solid var(--line); }
   .suitability-notes > div { padding: 18px; }
 }
 
+:is(.button, .view-select button, .fit-options button):is(:focus-visible, :active) {
+  background-color: var(--control-highlight);
+  border-color: var(--control-highlight-border, transparent);
+}
+:is(.button, .view-select button, .fit-options button):is(:focus-visible, :active)::after { opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.button, .view-select button, .fit-options button):hover {
+    background-color: var(--control-highlight);
+    border-color: var(--control-highlight-border, transparent);
+    transform: translateY(var(--control-lift, -1px));
+  }
+  :is(.button, .view-select button, .fit-options button):hover::after { opacity: 1; }
+}
+
+:is(.button, .view-select button, .fit-options button):active { transform: scale(var(--control-press, .985)); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .button, .view-select button, .fit-options button { --control-lift: 0px; --control-press: 1; }
 }

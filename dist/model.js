@@ -170,6 +170,7 @@ export function createProductScene(host, motion) {
   let visible = true;
   let interacted = false;
   let started = performance.now();
+  let lastRendered = started;
   let animationFrame = 0;
   let dockProgress = 0;
   let dockFrom = 0;
@@ -179,13 +180,18 @@ export function createProductScene(host, motion) {
 
   function render(time) {
     animationFrame = 0;
+    const delta = THREE.MathUtils.clamp((time - lastRendered) / 1000, 0, .05);
+    lastRendered = time;
     const elapsed = (time - started) / 1000;
     const animated = !motion.matches && !interacted;
     const settle = animated ? Math.max(0, Math.min(1, (4.5 - elapsed) / 1.35)) : 0;
     const intro = animated && selected === 'sensor' ? Math.max(0, 1 - elapsed / 1.8) ** 2 : 0;
     keyLight.position.x = -3 - 4.4 * intro;
-    const bounds = host.getBoundingClientRect();
-    const progress = animated ? THREE.MathUtils.clamp((innerHeight * .50 - bounds.top - bounds.height * .50) / innerHeight, -.74, .74) : 0;
+    let progress = 0;
+    if (animated) {
+      const bounds = host.getBoundingClientRect();
+      progress = THREE.MathUtils.clamp((innerHeight * .50 - bounds.top - bounds.height * .50) / innerHeight, -.74, .74);
+    }
     let chargingAnimation = false;
     if (selected === 'charger') {
       const travel = motion.matches || !dockDuration ? 1 : THREE.MathUtils.clamp((time - dockStarted) / dockDuration, 0, 1);
@@ -212,14 +218,26 @@ export function createProductScene(host, motion) {
       glow.scale.setScalar(1 + .62 * pulse);
       chargingAnimation = (dockFrom !== dockTarget && travel < 1) || pulsing;
     }
-    product.position.y = .09 - .27 * intro + Math.sin(elapsed * 1.61) * .13 * settle;
-    product.rotation.set(
-      angleX + progress * .24 + .19 * intro + Math.sin(elapsed * .91) * .11 * settle,
-      angleY + progress * .85 - .69 * intro + Math.sin(elapsed * 1.22) * .24 * settle,
-      angleZ + progress * .19 + .15 * intro,
-    );
+    let rotating = false;
+    if (interacted && !motion.matches) {
+      product.rotation.x = THREE.MathUtils.damp(product.rotation.x, angleX, 24, delta);
+      product.rotation.y = THREE.MathUtils.damp(product.rotation.y, angleY, 24, delta);
+      product.position.y = THREE.MathUtils.damp(product.position.y, .09, 24, delta);
+      rotating = Math.abs(product.rotation.x - angleX) + Math.abs(product.rotation.y - angleY) + Math.abs(product.position.y - .09) > .0005;
+      if (!rotating) {
+        product.rotation.set(angleX, angleY, angleZ);
+        product.position.y = .09;
+      }
+    } else {
+      product.position.y = .09 - .27 * intro + Math.sin(elapsed * 1.61) * .13 * settle;
+      product.rotation.set(
+        angleX + progress * .24 + .19 * intro + Math.sin(elapsed * .91) * .11 * settle,
+        angleY + progress * .85 - .69 * intro + Math.sin(elapsed * 1.22) * .24 * settle,
+        angleZ + progress * .19 + .15 * intro,
+      );
+    }
     renderer.render(scene, camera);
-    if ((settle || chargingAnimation) && visible && !document.hidden) animationFrame = requestAnimationFrame(render);
+    if ((settle || rotating || chargingAnimation) && visible && !document.hidden) animationFrame = requestAnimationFrame(render);
   }
 
   function schedule() {
@@ -265,12 +283,21 @@ export function createProductScene(host, motion) {
     schedule();
   }
 
+  function startRotation() {
+    if (interacted) return;
+    interacted = true;
+    angleX = product.rotation.x;
+    angleY = product.rotation.y;
+    angleZ = product.rotation.z;
+  }
+
   host.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0 || !host.classList.contains('is-live')) return;
-    interacted = true;
+    startRotation();
     drag = { x: event.clientX, y: event.clientY, id: event.pointerId };
     host.setPointerCapture(event.pointerId);
     host.classList.add('is-dragging');
+    schedule();
   });
   host.addEventListener('pointermove', (event) => {
     if (!drag || event.pointerId !== drag.id) return;
@@ -288,7 +315,7 @@ export function createProductScene(host, motion) {
     if (event.key === 'Home') {
       show(selected);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      interacted = true;
+      startRotation();
       angleY += event.key === 'ArrowLeft' ? -.21 : .21;
       schedule();
     } else {
