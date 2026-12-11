@@ -33,3 +33,7 @@ git switch -c my-change
 ```
 
 Edit `dist/index.html` for page content, `dist/styles.css` for layout and styling, and `dist/main.js` or `dist/model.js` for interactions and 3D behavior. Check your changes in the local preview, then commit them. Sign in to GitHub when pushing your branch with `git push -u origin my-change`, and open a pull request into `main` for review.
+
+## Deploy to Vercel
+
+Import the GitHub repository into a Vercel project and select `main` as the production branch. The repository’s `vercel.json` tells Vercel to serve `dist` as a static site. It needs no install command, build command, or environment variables.
