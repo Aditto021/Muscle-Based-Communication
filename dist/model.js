@@ -46,7 +46,7 @@ function faceMarking() {
   context.fillStyle = '#f0f5fb';
   context.font = '700 107px sans-serif';
   context.textAlign = 'center';
-  context.fillText('myokotha', 620, 518);
+  context.fillText('MyoKotha', 620, 518);
   context.beginPath();
   context.arc(326, 320, 45, 0, Math.PI * 2);
   context.fill();
