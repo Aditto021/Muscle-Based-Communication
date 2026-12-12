@@ -6,7 +6,7 @@ const viewButtons = [...document.querySelectorAll('[data-model]')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const views = {
-  sensor: { name: 'EMG-PRO SENSOR', src: './assets/emg-pro.webp', alt: 'Teal EMG-Pro sensor with blue status light' },
+  sensor: { name: 'MYOKOTHA SENSOR', src: './assets/myokotha-sensor.webp', alt: 'Teal MYOKOTHA sensor with its blue status light and lowercase myoko lettering' },
   charger: { name: 'CHARGING CRADLE', src: './assets/charging-cradle-white.webp', alt: 'White charging cradle with three gold contacts and two silver magnets' },
 };
 
@@ -143,10 +143,10 @@ function drawSignal(progress = null) {
     if (x === 0) context.moveTo(0, y);
     else context.lineTo(x, y);
   }
-  context.strokeStyle = '#7954c5';
+  context.strokeStyle = '#5948d5';
   context.lineWidth = 2;
   context.shadowBlur = 12;
-  context.shadowColor = '#b58ae8';
+  context.shadowColor = '#879def';
   context.stroke();
 }
 
@@ -178,7 +178,7 @@ simulate.addEventListener('click', () => {
 const suitability = {
   yes: 'That meets the basic movement requirement. Check this page for pricing and ordering details when they are announced.',
   unsure: 'A speech-language therapist or rehabilitation clinician can help you assess which movement and sensor placement may be suitable before ordering.',
-  no: 'EMG-Pro is unsuitable without a repeatable voluntary contraction at the wear site. A speech-language therapist can help you explore other ways to communicate.',
+  no: 'MYOKOTHA is unsuitable without a repeatable voluntary contraction at the wear site. A speech-language therapist can help you explore other ways to communicate.',
 };
 
 const fitButtons = [...document.querySelectorAll('[data-fit]')];

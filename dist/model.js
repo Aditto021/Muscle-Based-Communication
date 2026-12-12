@@ -45,13 +45,13 @@ function faceMarking() {
   if (!context) return null;
   context.fillStyle = '#f0f5fb';
   context.font = '700 107px sans-serif';
-  context.fillText('EMG-Pro', 290, 518);
+  context.textAlign = 'center';
+  context.fillText('myoko', 620, 518);
   context.beginPath();
   context.arc(326, 320, 45, 0, Math.PI * 2);
   context.fill();
   context.fillStyle = '#0b2430';
   context.font = '700 63px sans-serif';
-  context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillText('4', 326, 326);
   const texture = new THREE.CanvasTexture(canvas);
