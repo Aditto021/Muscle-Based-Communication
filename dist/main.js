@@ -7,7 +7,7 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const views = {
   sensor: { name: 'EMG-PRO SENSOR', src: './assets/emg-pro.webp', alt: 'Teal EMG-Pro sensor with blue status light' },
-  charger: { name: 'CHARGING CRADLE', src: './assets/charging-cradle.webp', alt: 'Teal charging cradle with five visible metal details' },
+  charger: { name: 'CHARGING CRADLE', src: './assets/charging-cradle-white.webp', alt: 'White charging cradle with three gold contacts and two silver magnets' },
 };
 
 let activeView = 'sensor';

@@ -106,28 +106,30 @@ function disk(radius, depth, material, x, y, z) {
 
 function makeCharger() {
   const group = new THREE.Group();
-  const outline = roundedRect(3.0, 1.94, .36);
-  outline.holes.push(roundedRect(2.69, 1.63, .27, new THREE.Path()));
-  const rim = extrude(outline, .32, .062, finish('#226075', .32, .27));
-  rim.position.z = -.14;
-  const base = shell(3.08, 2.02, .38, .14, .067, finish('#133340', .42), -.32);
-  const bed = shell(2.73, 1.67, .29, .066, .024, finish('#1e4f63', .54), -.167);
+  const housing = finish('#f6f5ee', .58, 0);
+  housing.clearcoat = .14;
+  const outline = roundedRect(3.12, 2.08, .43);
+  outline.holes.push(roundedRect(2.88, 1.81, .35, new THREE.Path()));
+  const rim = extrude(outline, .24, .05, housing);
+  rim.position.z = -.10;
+  const base = shell(3.05, 2.01, .41, .43, .084, housing, -.54);
+  const bed = shell(2.89, 1.82, .35, .064, .023, finish('#ebeae4', .68, 0), -.116);
   group.add(base, bed, rim);
-  const recess = finish('#12394b', .61, .08);
+  const recess = finish('#cbc9c2', .65, 0);
   const gold = finish('#f1bc59', .23, .58);
   gold.emissive.set('#fac05f');
   gold.emissiveIntensity = 0;
   for (const x of [-.79, 0, .79]) {
-    group.add(disk(.159, .011, recess, x, 0, -.073));
+    group.add(disk(.159, .011, recess, x, 0, -.027));
     const pin = new THREE.Mesh(new THREE.SphereGeometry(.054, 24, 16), gold);
     pin.scale.z = .62;
-    pin.position.set(x, 0, -.063);
+    pin.position.set(x, 0, .012);
     group.add(pin);
   }
-  const steel = finish('#d7e7ed', .2, .50);
+  const steel = finish('#c6c9ca', .28, .55);
   steel.emissive.set('#6acfff');
   steel.emissiveIntensity = 0;
-  group.add(disk(.189, .035, steel, -.18, .53, -.066), disk(.189, .035, steel, -.18, -.53, -.066));
+  group.add(disk(.189, .035, steel, -.18, .53, -.025), disk(.189, .035, steel, -.18, -.53, -.025));
   return { group, contacts: gold, magnets: steel };
 }
 
@@ -150,11 +152,15 @@ export function createProductScene(host, motion) {
   renderer.domElement.setAttribute('aria-hidden', 'true');
   host.append(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight('#dadded', '#34304f', 2.05));
+  const ambient = new THREE.HemisphereLight('#dadded', '#34304f', 2.05);
+  scene.add(ambient);
   const keyLight = addLight(scene, '#ddedff', 3.0, -3, 5, 6);
-  addLight(scene, '#b499ff', 4.2, 2, -1.5, -2.5);
-  addLight(scene, '#71d6ef', 1.8, 4, 0, 3);
-  addLight(scene, '#eee0ff', 2.25, -5, 2, -2);
+  const chargerFill = addLight(scene, '#f7f7f1', 1.9, 2, -5, 1.4);
+  const accentLights = [
+    addLight(scene, '#b499ff', 4.2, 2, -1.5, -2.5),
+    addLight(scene, '#71d6ef', 1.8, 4, 0, 3),
+    addLight(scene, '#eee0ff', 2.25, -5, 2, -2),
+  ];
 
   const { group: sensor, glow } = makeSensor();
   const { group: charger, contacts, magnets } = makeCharger();
@@ -207,8 +213,8 @@ export function createProductScene(host, motion) {
       magnets.emissiveIntensity = glint * .64;
       contacts.emissiveIntensity = glint * .46;
       sensor.visible = dockTarget === 1 || dockProgress > .035;
-      sensor.scale.setScalar(.83);
-      sensor.position.set(.65 * offset, 1.22 * offset * offset, .31 + 1.23 * offset);
+      sensor.scale.setScalar(.88);
+      sensor.position.set(.65 * offset, 1.22 * offset * offset, .385 + 1.14 * offset);
       sensor.rotation.set(-.33 * offset, .34 * offset, -.24 * offset);
 
       const sinceDock = time - dockStarted - dockDuration;
@@ -260,6 +266,7 @@ export function createProductScene(host, motion) {
 
   function show(name) {
     selected = name;
+    const showingCharger = name === 'charger';
     interacted = false;
     sensor.visible = name === 'sensor';
     sensor.scale.setScalar(1);
@@ -267,10 +274,17 @@ export function createProductScene(host, motion) {
     sensor.rotation.set(0, 0, 0);
     glow.material.opacity = 1;
     glow.scale.setScalar(1);
-    charger.visible = name === 'charger';
-    angleX = name === 'sensor' ? -.19 : .34;
-    angleY = name === 'sensor' ? -.42 : -.36;
-    angleZ = name === 'sensor' ? .39 : .21;
+    charger.visible = showingCharger;
+    ambient.color.set(showingCharger ? '#f8f7f3' : '#dadded');
+    ambient.groundColor.set(showingCharger ? '#62615f' : '#34304f');
+    ambient.intensity = showingCharger ? 1.55 : 2.05;
+    keyLight.color.set(showingCharger ? '#fffdf5' : '#ddedff');
+    keyLight.intensity = showingCharger ? 2.5 : 3.0;
+    chargerFill.visible = showingCharger;
+    for (const light of accentLights) light.visible = !showingCharger;
+    angleX = showingCharger ? -.48 : -.19;
+    angleY = showingCharger ? -.31 : -.42;
+    angleZ = showingCharger ? .31 : .39;
     started = performance.now();
     schedule();
   }
