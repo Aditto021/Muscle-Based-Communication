@@ -6,7 +6,7 @@ const viewButtons = [...document.querySelectorAll('[data-model]')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const views = {
-  sensor: { name: 'MYOKOTHA SENSOR', src: './assets/myokotha-sensor.webp', alt: 'Teal MYOKOTHA sensor with its blue status light and lowercase myoko lettering' },
+  sensor: { name: 'MYOKOTHA SENSOR', src: './assets/myokotha-sensor.webp', alt: 'Teal MYOKOTHA sensor with its blue status light and lowercase myokotha lettering' },
   charger: { name: 'CHARGING CRADLE', src: './assets/charging-cradle-white.webp', alt: 'White charging cradle with three gold contacts and two silver magnets' },
 };
 
