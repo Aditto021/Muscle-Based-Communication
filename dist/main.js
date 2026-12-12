@@ -176,7 +176,7 @@ simulate.addEventListener('click', () => {
 });
 
 const suitability = {
-  yes: 'That meets the basic movement requirement. Check this page for pricing and ordering details when they are announced.',
+  yes: 'That meets the basic movement requirement. Check back for ordering details.',
   unsure: 'A speech-language therapist or rehabilitation clinician can help you assess which movement and sensor placement may be suitable before ordering.',
   no: 'MYOKOTHA is unsuitable without a repeatable voluntary contraction at the wear site. A speech-language therapist can help you explore other ways to communicate.',
 };

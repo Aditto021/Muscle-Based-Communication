@@ -1,6 +1,6 @@
 # MYOKOTHA
 
-A static launch site for the MYOKOTHA wearable sensor and charging cradle at [www.myokotha.com](https://www.myokotha.com/). It includes photo-based product cutouts, an interactive WebGL product viewer, a simulated signal demo, and a pre-order suitability check. The listed price is **Coming soon**. Ordering and payments are pending launch details.
+A static launch site for the MYOKOTHA wearable sensor and charging cradle at [www.myokotha.com](https://www.myokotha.com/). It includes photo-based product cutouts, an interactive WebGL product viewer, a simulated signal demo, and a pre-order suitability check. The listed price is **৳16,500**. Ordering and payments are pending launch details.
 
 ## Clone and run locally
 
